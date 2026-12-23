@@ -1,0 +1,249 @@
+:root {
+  --bg: #f5f8fc;
+  --card: #ffffff;
+  --navy: #0b2b52;
+  --blue: #134a8e;
+  --gold: #d4a017;
+  --ink: #102033;
+  --muted: #5b6b7f;
+  --line: #dce4ee;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+a { color: var(--blue); }
+
+.site-top {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--navy);
+  color: #fff;
+  border-bottom: 4px solid var(--gold);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #fff;
+  font-weight: 700;
+}
+
+.brand img {
+  height: 36px;
+  width: 36px;
+  border-radius: 50%;
+}
+
+.site-nav {
+  display: flex;
+  gap: 6px;
+  padding: 6px 12px 10px;
+  overflow-x: auto;
+}
+
+.site-nav a {
+  flex: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: #cfe0f5;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.site-nav a[aria-current="page"],
+.site-nav a:hover {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.container {
+  max-width: 950px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+}
+
+.hero {
+  text-align: center;
+  background: linear-gradient(165deg, #061a36, #134a8e);
+  color: #fff;
+  margin: -18px -16px 20px;
+  padding: 36px 16px 32px;
+}
+
+.hero .eyebrow {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.hero h1 {
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+}
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-width: 480px;
+  margin: 16px auto;
+}
+
+.unit {
+  background: rgba(255,255,255,0.1);
+  border-bottom: 3px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 4px;
+}
+
+.unit span {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.unit small {
+  color: #cfe0f5;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.section {
+  margin-top: 28px;
+}
+
+.section h2 {
+  font-size: 1.3rem;
+  color: var(--navy);
+  margin: 0 0 12px;
+}
+
+.panel, .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.card {
+  border-top: 4px solid var(--blue);
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.btn {
+  display: inline-block;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+.btn:hover { background: var(--navy); }
+
+.btn-gold {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--blue);
+  border: 1px solid var(--blue);
+}
+
+.course {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  margin-bottom: 8px;
+}
+
+.course-code {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.course-title {
+  font-weight: 600;
+}
+
+.course-units {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.site-footer {
+  margin-top: 40px;
+  padding: 24px 16px;
+  text-align: center;
+  background: var(--navy);
+  color: #cfe0f5;
+  font-size: 0.85rem;
+}
+
+body.dark {
+  --bg: #071426;
+  --card: #0e223d;
+  --ink: #e6f0fb;
+  --muted: #9fb3c8;
+  --line: #1d3657;
+}
+
+body.dark .course {
+  background: var(--card);
+  color: var(--ink);
+}
+
+.theme-btn {
+  background: transparent;
+  border: 1px solid #cfe0f5;
+  color: #fff;
+  border-radius: 999px;
+  padding: 4px 8px;
+  margin-left: 10px;
+  cursor: pointer;
+}
+
+@media (max-width: 500px) {
+  .site-header {
+    flex-wrap: wrap;
+  }
+}
