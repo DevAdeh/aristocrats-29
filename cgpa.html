@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CGPA Calculator | Aristocrats 29'</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="site-top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="NAPSA UI logo">
+      <span>Aristocrats 29'</span>
+    </a>
+  </header>
+  <nav class="site-nav">
+    <a href="index.html">Home</a>
+    <a href="courses.html">Courses</a>
+    <a href="tasks.html">Tasks</a>
+    <a href="cgpa.html" aria-current="page">CGPA</a>
+    <a href="timetable.html">Timetable</a>
+    <a href="contacts.html">Contacts</a>
+  </nav>
+</div>
+
+<main class="container">
+  <h1>CGPA Calculator</h1>
+  <p>Enter your courses, units and grades. Saved on this phone.</p>
+
+  <div class="panel">
+    <form id="cgpaForm">
+      <input type="text" id="courseCode" placeholder="Course code (e.g. POS 201)" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+      <input type="number" id="courseUnits" placeholder="Units" min="1" max="10" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+      <select id="courseGrade" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
+        <option value="5">A (5)</option>
+        <option value="4">B (4)</option>
+        <option value="3">C (3)</option>
+        <option value="2">D (2)</option>
+        <option value="1">E (1)</option>
+        <option value="0">F (0)</option>
+      </select>
+      <button type="submit" class="btn">Add course</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <p id="cgpaResult" style="font-weight:700;font-size:1.1rem;">CGPA: 0.00</p>
+    <div style="height:10px;background:var(--line);border-radius:999px;overflow:hidden;">
+      <div id="cgpaBar" style="height:100%;width:0;background:var(--gold);"></div>
+    </div>
+  </div>
+
+  <div id="cgpaList"></div>
+  <button class="btn btn-ghost" id="resetCgpa">Clear all</button>
+</main>
+
+<footer class="site-footer">
+  <p>Coded by <a href="https://github.com/DevAdeh" target="_blank" style="color:#d4a017;">DevAdeh</a></p>
+</footer>
+
+<script src="cgpa.js"></script>
+</body>
+</html>
