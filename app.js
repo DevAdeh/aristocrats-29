@@ -1,12 +1,11 @@
-// Resumption date: 10 February 2027
+// ===== Countdown =====
 const RESUMPTION = new Date('2027-02-10T00:00:00+01:00');
 
 function updateCountdown() {
-  const now = new Date();
-  const diff = RESUMPTION - now;
-
   const daysEl = document.getElementById('days');
   if (!daysEl) return;
+
+  const diff = RESUMPTION - new Date();
 
   if (diff <= 0) {
     daysEl.textContent = '0';
@@ -16,15 +15,10 @@ function updateCountdown() {
     return;
   }
 
-  const days = Math.floor(diff / 86400000);
-  const hours = Math.floor((diff % 86400000) / 3600000);
-  const minutes = Math.floor((diff % 3600000) / 60000);
-  const seconds = Math.floor((diff % 60000) / 1000);
-
-  daysEl.textContent = days;
-  document.getElementById('hours').textContent = String(hours).padStart(2,'0');
-  document.getElementById('minutes').textContent = String(minutes).padStart(2,'0');
-  document.getElementById('seconds').textContent = String(seconds).padStart(2,'0');
+  daysEl.textContent = Math.floor(diff / 86400000);
+  document.getElementById('hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+  document.getElementById('minutes').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+  document.getElementById('seconds').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
 }
 
 const resDate = document.getElementById('resumptionDate');
@@ -34,10 +28,10 @@ if (resDate) {
   }).format(RESUMPTION);
 }
 
-setInterval(updateCountdown, 1000);
 updateCountdown();
+setInterval(updateCountdown, 1000);
 
-// Dark mode
+// ===== Dark mode =====
 const savedTheme = localStorage.getItem('aristocrats-theme');
 if (savedTheme === 'dark') document.body.classList.add('dark');
 
@@ -56,25 +50,14 @@ if (nav) {
   nav.append(btn);
 }
 
-// PWA
+// ===== PWA =====
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
-// Logout button
-const logoutBtn = document.getElementById('logoutBtn');
-if (logoutBtn) {
-  logoutBtn.addEventListener('click', async () => {
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-    const supabase = createClient(
-      'https://ttjfrcflmecttdhcqkaq.supabase.co',
-      'sb_publishable_VQzdRVX4VpGiXFtRgV-j3Q_9ocEz-bk'
-    );
-    await supabase.auth.signOut();
-    window.location.replace('login.html');
-  });
-}
+
+// ===== Logout =====
 const logoutBtn = document.getElementById('logoutBtn');
 if (logoutBtn) {
   logoutBtn.addEventListener('click', async () => {
