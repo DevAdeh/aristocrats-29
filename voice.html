@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="auth-check.js"></script>
+  <meta name="theme-color" content="#0b2b52">
+  <title>Voice | Aristocrats 29'</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="site-top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="NAPSA UI logo">
+      <span>Aristocrats 29'</span>
+    </a>
+    <button id="logoutBtn" class="btn btn-ghost">Log out</button>
+  </header>
+  <nav class="site-nav">
+    <a href="index.html">Home</a>
+    <a href="courses.html">Courses</a>
+    <a href="tasks.html">Tasks</a>
+    <a href="cgpa.html">CGPA</a>
+    <a href="timetable.html">Timetable</a>
+    <a href="contacts.html">Contacts</a>
+    <a href="voice.html" aria-current="page">Voice</a>
+  </nav>
+</div>
+
+<main class="container">
+  <h1>Aristocrats Voice</h1>
+  <p class="lead">Send a complaint, suggestion, praise or question privately. You can stay anonymous.</p>
+
+  <div class="panel">
+    <form id="concernForm">
+      <label style="display:block;margin-bottom:6px;font-weight:600;">Category</label>
+      <select id="cCategory" required style="width:100%;padding:10px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);">
+        <option value="Academics">Academics</option>
+        <option value="Welfare">Welfare</option>
+        <option value="Class Issues">Class Issues</option>
+        <option value="Facilities">Facilities</option>
+        <option value="Suggestions">Suggestions</option>
+      </select>
+
+      <label style="display:block;margin-bottom:6px;font-weight:600;">Message</label>
+      <textarea id="cMessage" required rows="5" placeholder="Write your concern here..." style="width:100%;padding:10px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);font-family:inherit;"></textarea>
+
+      <label style="display:block;margin-bottom:6px;font-weight:600;">Your name (optional — leave blank to stay anonymous)</label>
+      <input type="text" id="cName" placeholder="Optional" style="width:100%;padding:10px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);">
+
+      <button type="submit" class="btn">Submit concern</button>
+    </form>
+    <p id="cStatus" style="margin-top:10px;font-weight:600;"></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p>Coded by <a href="https://github.com/DevAdeh" target="_blank" style="color:#d4a017;">DevAdeh</a></p>
+</footer>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient(
+    'https://ttjfrcflmecttdhcqkaq.supabase.co',
+    'sb_publishable_VQzdRVX4VpGiXFtRgV-j3Q_9ocEz-bk'
+  );
+
+  document.getElementById('concernForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const status = document.getElementById('cStatus');
+    status.textContent = 'Sending...';
+    const category = document.getElementById('cCategory').value;
+    const message = document.getElementById('cMessage').value.trim();
+    const name = document.getElementById('cName').value.trim() || null;
+    if (!message) return;
+
+    const { error } = await supabase.from('concerns').insert({ category, message, name });
+
+    if (error) {
+      status.textContent = 'Error: ' + error.message;
+      status.style.color = '#b3122b';
+    } else {
+      status.textContent = '✅ Concern submitted. Thank you.';
+      status.style.color = '#1c7c4a';
+      document.getElementById('concernForm').reset();
+    }
+  });
+</script>
+</body>
+</html>
