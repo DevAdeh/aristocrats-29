@@ -1,7 +1,7 @@
-const CACHE = 'aristocrats-v1';
+const CACHE = 'aristocrats-v2';
 const ASSETS = [
-  'index.html', 'courses.html', 'tasks.html', 'cgpa.html', 'timetable.html', 'contacts.html',
-  'style.css', 'app.js', 'courses.js', 'tasks.js', 'cgpa.js', 'logo.png', 'favicon.ico'
+  'index.html', 'courses.html', 'tasks.html', 'cgpa.html', 'timetable.html', 'contacts.html', 'login.html',
+  'style.css', 'app.js', 'courses.js', 'tasks.js', 'cgpa.js', 'auth-check.js', 'logo.png', 'favicon.ico'
 ];
 
 self.addEventListener('install', e => {
