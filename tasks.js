@@ -1,61 +1,126 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script type="module" src="auth-check.js"></script>
-  <title>Tasks | Aristocrats 29'</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="site-top">
-  <header class="site-header">
-    <a class="brand" href="index.html">
-      <img src="logo.png" alt="NAPSA UI logo">
-      <span>Aristocrats 29'</span>
-    </a>
-    <button id="logoutBtn" class="btn btn-ghost">Log out</button>
-  </header>
-  <nav class="site-nav">
-    <a href="index.html">Home</a>
-    <a href="courses.html">Courses</a>
-    <a href="tasks.html" aria-current="page">Tasks</a>
-    <a href="cgpa.html">CGPA</a>
-    <a href="timetable.html">Timetable</a>
-    <a href="contacts.html">Contacts</a>
-  </nav>
-</div>
+const KEY = 'aristocrats-tasks';
+let tasks = JSON.parse(localStorage.getItem(KEY) || '[]');
+let filter = 'All';
 
-<main class="container">
-  <h1>Task & Assignment Tracker</h1>
-  <p>Add tasks and tick them off. Saved on this phone.</p>
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(tasks));
+}
 
-  <div class="panel">
-    <form id="taskForm">
-      <input type="text" id="taskTitle" placeholder="Task title" required style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
-      <input type="text" id="taskCourse" placeholder="Course code (e.g. POS 201)" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
-      <input type="date" id="taskDue" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid var(--line);">
-      <button type="submit" class="btn">Add task</button>
-    </form>
-  </div>
+function updateProgress() {
+  const done = tasks.filter(t => t.done).length;
+  const total = tasks.length;
+  const percent = total ? Math.round((done / total) * 100) : 0;
+  const p = document.getElementById('taskProgress');
+  const bar = document.getElementById('taskBar');
+  if (p) p.textContent = `${done} of ${total} tasks done (${percent}%)`;
+  if (bar) bar.style.width = `${percent}%`;
+}
 
-  <div class="panel">
-    <p id="taskProgress" style="font-weight:600;"></p>
-    <div style="height:10px;background:var(--line);border-radius:999px;overflow:hidden;">
-      <div id="taskBar" style="height:100%;width:0;background:var(--blue);"></div>
-    </div>
-  </div>
+function renderFilters() {
+  const bar = document.getElementById('taskFilters');
+  if (!bar) return;
+  bar.innerHTML = '';
+  ['All', 'Active', 'Completed'].forEach(name => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = name === filter ? 'pill active' : 'pill';
+    btn.textContent = name;
+    btn.onclick = () => {
+      filter = name;
+      renderFilters();
+      render();
+    };
+    bar.append(btn);
+  });
+}
 
-  <div id="taskList"></div>
-  <button class="btn btn-ghost" id="clearDone" style="margin-top:10px;">Clear completed</button>
-</main>
+function render() {
+  const list = document.getElementById('taskList');
+  if (!list) return;
+  list.innerHTML = '';
 
-<footer class="site-footer">
-  <p>Coded by <a href="https://github.com/DevAdeh" target="_blank" style="color:#d4a017;">DevAdeh</a></p>
-</footer>
+  const shown = tasks.filter(t =>
+    filter === 'All' ? true : filter === 'Active' ? !t.done : t.done
+  );
 
-<script src="app.js"></script>
-<script src="tasks.js"></script>
-</body>
-</html>
+  if (!shown.length) {
+    list.innerHTML = '<p>No tasks here yet.</p>';
+    updateProgress();
+    return;
+  }
+
+  shown.forEach((task) => {
+    const row = document.createElement('div');
+    row.className = 'panel';
+    row.style.display = 'flex';
+    row.style.justifyContent = 'space-between';
+    row.style.alignItems = 'center';
+    row.style.gap = '10px';
+
+    const left = document.createElement('label');
+    left.style.display = 'flex';
+    left.style.gap = '10px';
+    left.style.alignItems = 'flex-start';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = task.done;
+    cb.onchange = () => {
+      task.done = cb.checked;
+      save();
+      render();
+    };
+
+    const text = document.createElement('span');
+    text.innerHTML = `<strong>${task.title}</strong><br><small style="color:var(--muted);">${task.course || ''} ${task.due ? '· Due ' + task.due : ''}</small>`;
+    if (task.done) text.style.textDecoration = 'line-through';
+
+    left.append(cb, text);
+
+    const del = document.createElement('button');
+    del.className = 'btn btn-ghost';
+    del.textContent = 'Delete';
+    del.style.padding = '6px 10px';
+    del.style.fontSize = '0.8rem';
+    del.onclick = () => {
+      tasks = tasks.filter(t => t.id !== task.id);
+      save();
+      render();
+    };
+
+    row.append(left, del);
+    list.append(row);
+  });
+
+  updateProgress();
+}
+
+document.getElementById('taskForm').onsubmit = e => {
+  e.preventDefault();
+  const title = document.getElementById('taskTitle').value.trim();
+  const course = document.getElementById('taskCourse').value.trim();
+  const due = document.getElementById('taskDue').value;
+  if (!title) return;
+
+  tasks.unshift({
+    id: Date.now().toString(),
+    title,
+    course,
+    due,
+    done: false
+  });
+
+  save();
+  document.getElementById('taskForm').reset();
+  render();
+};
+
+document.getElementById('clearDone').onclick = () => {
+  if (!confirm('Clear completed tasks?')) return;
+  tasks = tasks.filter(t => !t.done);
+  save();
+  render();
+};
+
+renderFilters();
+render();
