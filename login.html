@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b2b52">
+  <title>Member Login | Aristocrats 29'</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px 16px;
+      background: linear-gradient(165deg, #061a36, #134a8e);
+    }
+    .auth-wrap { width: 100%; max-width: 420px; }
+    .auth-brand { text-align: center; color: #fff; margin-bottom: 18px; }
+    .auth-brand img { height: 56px; width: 56px; border-radius: 50%; margin-bottom: 8px; background: #fff; padding: 4px; }
+    .auth-brand h1 { font-size: 1.3rem; margin: 0; color: #fff; }
+    .auth-brand p { color: #cfe0f5; font-size: 0.88rem; margin: 4px 0 0; }
+    .auth-card { background: #fff; border-radius: 18px; padding: 22px 18px; box-shadow: 0 18px 45px rgba(0,0,0,0.35); border-top: 5px solid #d4a017; margin-bottom: 16px; }
+    .auth-card h2 { font-size: 1.15rem; margin: 0 0 4px; color: var(--ink); }
+    .auth-card .hint { color: var(--muted); font-size: 0.86rem; margin: 0 0 14px; }
+    .auth-card input { display: block; width: 100%; padding: 13px 14px; margin-bottom: 10px; border-radius: 12px; border: 1.5px solid #dce4ee; background: #f5f8fc; font: inherit; font-size: 16px; }
+    .auth-card input:focus { outline: none; border-color: var(--blue); background: #fff; }
+    .auth-card .btn { width: 100%; padding: 13px; font-size: 1rem; margin-top: 2px; }
+    .auth-status { margin: 10px 0 0; font-size: 0.88rem; font-weight: 600; min-height: 1.2em; }
+    .auth-status.error { color: #b3122b; }
+    .auth-status.ok { color: #1c7c4a; }
+    .auth-footer { text-align: center; color: #cfe0f5; font-size: 0.8rem; }
+    .auth-footer a { color: #f6dd9d; }
+  </style>
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <img src="logo.png" alt="NAPSA UI logo">
+      <h1>The Class of the Aristocrats 29'</h1>
+      <p>Member Portal · Political Science, UI</p>
+    </div>
+
+    <div class="auth-card">
+      <h2>Log in</h2>
+      <p class="hint">Welcome back, Aristocrat.</p>
+      <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Your email" autocomplete="email" required>
+        <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+        <button type="submit" class="btn">Log in</button>
+      </form>
+      <p id="loginStatus" class="auth-status"></p>
+    </div>
+
+    <div class="auth-card">
+      <h2>Create account</h2>
+      <p class="hint">You need the class passcode from the class group.</p>
+      <form id="signupForm">
+        <input type="text" id="signupName" placeholder="Full name" autocomplete="name" required>
+        <input type="email" id="signupEmail" placeholder="Your email" autocomplete="email" required>
+        <input type="password" id="signupPassword" placeholder="Choose a password (min 6 characters)" autocomplete="new-password" minlength="6" required>
+        <input type="text" id="signupPasscode" placeholder="Class passcode" required>
+        <button type="submit" class="btn">Sign up</button>
+      </form>
+      <p id="signupStatus" class="auth-status"></p>
+    </div>
+
+    <p class="auth-footer">
+      Coded by <a href="https://github.com/DevAdeh" target="_blank" rel="noopener">DevAdeh</a> · The Class of the Aristocrats 29'
+    </p>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    const supabase = createClient(
+      'https://ttjfrcflmecttdhcqkaq.supabase.co',
+      'sb_publishable_VQzdRVX4VpGiXFtRgV-j3Q_9ocEz-bk'
+    );
+
+    const CLASS_PASSCODE = 'ARISTOCRATS-2026';
+
+    const { data: { session } } = await supabase.auth.getSession();
+    if (session) window.location.replace('index.html');
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const status = document.getElementById('loginStatus');
+      status.className = 'auth-status';
+      status.textContent = 'Logging in...';
+
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        status.className = 'auth-status error';
+        status.textContent = 'Login failed: ' + error.message;
+      } else {
+        status.className = 'auth-status ok';
+        status.textContent = 'Welcome back! Redirecting...';
+        window.location.replace('index.html');
+      }
+    });
+
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const passcode = document.getElementById('signupPasscode').value.trim();
+      const status = document.getElementById('signupStatus');
+      status.className = 'auth-status';
+
+      if (passcode !== CLASS_PASSCODE) {
+        status.className = 'auth-status error';
+        status.textContent = 'Wrong class passcode. Ask the class rep.';
+        return;
+      }
+
+      status.textContent = 'Creating account...';
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        status.className = 'auth-status error';
+        status.textContent = 'Sign up failed: ' + error.message;
+        return;
+      }
+
+      if (data.user) {
+        await supabase.from('members').insert({
+          user_id: data.user.id,
+          email: email,
+          full_name: name,
+          role: 'member'
+        });
+      }
+
+      status.className = 'auth-status ok';
+      status.textContent = 'Account created! You can now log in above.';
+      document.getElementById('signupForm').reset();
+    });
+  </script>
+</body>
+</html>
