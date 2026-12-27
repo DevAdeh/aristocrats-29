@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="module" src="auth-check.js"></script>
+  <meta name="theme-color" content="#0b2b52">
+  <title>Voice Admin | Aristocrats 29'</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="site-top">
+  <header class="site-header">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="NAPSA UI logo">
+      <span>Aristocrats 29' · Voice Admin</span>
+    </a>
+    <button id="logoutBtn" class="btn btn-ghost">Log out</button>
+  </header>
+  <nav class="site-nav">
+    <a href="index.html">Home</a>
+    <a href="voice.html">Voice</a>
+    <a href="voice-admin.html" aria-current="page">Voice Admin</a>
+  </nav>
+</div>
+
+<main class="container">
+  <h1>Voice Admin</h1>
+  <p class="lead">Read-only view of concerns submitted by members. Only admins can see this page.</p>
+  <p id="adminStatus" class="muted"></p>
+  <div id="concernsList"></div>
+</main>
+
+<footer class="site-footer">
+  <p>Coded by <a href="https://github.com/DevAdeh" target="_blank" style="color:#d4a017;">DevAdeh</a></p>
+</footer>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient(
+    'https://ttjfrcflmecttdhcqkaq.supabase.co',
+    'sb_publishable_VQzdRVX4VpGiXFtRgV-j3Q_9ocEz-bk'
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) window.location.replace('login.html');
+
+  // Check admin role
+  const { data: member } = await supabase
+    .from('members')
+    .select('role')
+    .eq('user_id', user.id)
+    .single();
+
+  if (!member || member.role !== 'admin') {
+    document.getElementById('adminStatus').textContent =
+      'You do not have admin access. Only the Class Rep can view this page.';
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('concerns')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    document.getElementById('adminStatus').textContent = 'Error: ' + error.message;
+    return;
+  }
+
+  if (!data.length) {
+    document.getElementById('adminStatus').textContent = 'No concerns yet.';
+    return;
+  }
+
+  document.getElementById('adminStatus').textContent = `${data.length} concern(s)`;
+  document.getElementById('concernsList').innerHTML = data.map(c => `
+    <div class="panel">
+      <p class="muted" style="margin:0 0 4px;font-size:0.8rem;">${c.category} · ${new Date(c.created_at).toLocaleString()}</p>
+      <p><strong>${c.name || 'Anonymous'}</strong></p>
+      <p>${c.message}</p>
+      ${c.status === 'new' ? '<span class="badge badge-new">NEW</span>' : '<span class="badge badge-resolved">Resolved</span>'}
+    </div>
+  `).join('');
+</script>
+</body>
+</html>
