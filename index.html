@@ -91,5 +91,23 @@
 </footer>
 
 <script src="app.js"></script>
+  <script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const supabase = createClient(
+    'https://ttjfrcflmecttdhcqkaq.supabase.co',
+    'sb_publishable_VQzdRVX4VpGiXFtRgV-j3Q_9ocEz-bk'
+  );
+  const { data } = await supabase.from('notices').select('*').order('created_at', { ascending: false });
+  const list = document.getElementById('noticeList');
+  if (list && data) {
+    list.innerHTML = data.map(n => `
+      <li class="notice-item ${n.pinned ? 'pinned' : ''}">
+        <p class="notice-meta">${n.pinned ? 'Pinned · ' : ''}${new Date(n.created_at).toLocaleDateString()} · ${n.author || 'Class Rep'}</p>
+        <h3>${n.title}</h3>
+        <p>${n.text}</p>
+      </li>
+    `).join('');
+  }
+  </script>
 </body>
 </html>
